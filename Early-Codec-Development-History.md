@@ -18,4 +18,4 @@ Eventually, I refactored the codec and released the first alpha on Google Code i
 
 I have a ROLZ variant of LZHAM, which achieves significantly better ratios but decompresses at roughly half the speed (and requires a lot more memory). Unfortunately, the resulting codec is an extremely complex beast and I'm not convinced it's the right answer to the problem LZHAM is trying to solve (high ratios with very high decompression performance).
 
-I also have also integrated LZHAM directly into 7zip GUI and command line, mostly to verify and test LZHAM's streaming interface. If anyone is interested I can finish up the 7zip LZHAM changes and release them somehow.
+I have also integrated LZHAM directly into 7zip GUI and command line, mostly to help test LZHAM's streaming interface in a real, complex application. If anyone is interested I can finish up the 7zip LZHAM changes and release them somehow.
