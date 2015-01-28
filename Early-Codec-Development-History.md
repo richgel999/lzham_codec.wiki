@@ -10,7 +10,9 @@ I eventually wrote LZHAM at home after starting at Valve, in bits and pieces as 
 
 Competing against LZMA using mostly Huffman coding was a surprisingly difficult task. I tuned every aspect of the models and entropy coders to have the highest compression gain without sacrificing too much decompression throughput, which involved a lot of experimentation, coding instrumentation, and statistical analysis. It was like manually path finding through a multidimensional maze. I tried a number of coding techniques which just were not competitive against LZMA, or were just too slow or not easily scalable to multiple threads.
 
-Eventually, I refactored the codec and released the first alpha on Google Code in 2009, then continued on with the alphas for 7-8 more alpha releases. I optimized the parser by moving away from plain Dijkstra, added an "extreme" parsing mode which can exploit locally suboptimal LZ decisions if they result in a better overall ratio, added a zlib-like API, and wrote examples. v1.0 was released in Jan. 2013 after spending another few weeks further profiling and optimizing the codec to run well on mobile CPU's.
+*** Finally Released
+
+Eventually, I refactored the codec and released the first alpha on Google Code in 2009, then continued on with the alphas for 7-8 more alpha releases. I optimized the parser by moving away from plain Dijkstra, added an "extreme" parsing mode which can exploit locally suboptimal LZ decisions if they result in a better overall ratio, added a zlib-like API, and wrote examples. The alpha wound up shipping in several large game titles. v1.0 was released in Jan. 2013 after spending another few weeks further simplifying, profiling and optimizing the codec to run well on mobile CPU's.
 
 ### Side Experiments
 
