@@ -36,7 +36,7 @@ However, on a single state object, the compression/decompression API's are not t
 
 # Configuration #
 
-The header file `lzhamdecomp/lzham_core.h` configures both the decompressor and compressor. The lib has been tested under Windows (x86 and x64 using VS 2008 and VS 2010), TDM GCC x86/x64, and under 32-bit Ubuntu Linux. Mac/BSD support isn't there yet, but it's on the radar.
+The header file `lzhamdecomp/lzham_core.h` configures both the decompressor and compressor. The lib has been tested under Windows (x86 and x64 using VS 2008 and VS 2010), TDM GCC x86/x64, and under 32-bit Ubuntu Linux. Mac, BSD, and iOS are also supported.
 
 The codec can be compiled under plain vanilla ANSI C/C++ by defining the `LZHAM_ANSI_CPLUSPLUS` macro in `lzham_core.h`. This shouldn't have a big impact on decompression, but this unfortunately disables all threading and atomic operations in the compressor.
 
