@@ -4,7 +4,7 @@ Applications can use LZHAM by either statically linking against two LIB's named 
 
 The DLL version supports both compression/decompression. Apps that use the LIB's and don't require compression functionality only need to link with lzhamdecomp.lib. Apps that also need compression functionality must link against both libs (even if decompression functionality is not needed) because the compressor depends on functionality present in the decompression lib. (The actual library file names are lib/x86/lzhamcomp\_x86.lib, lib/x64/lzhamcomp\_x64.lib, etc. See the `lib` directory.)
 
-Alternately, the two lib structure present in the LZHAM distribution can be discarded. It may be more convienent to just copy all .cpp/.h files in the `include`, `lzhamcomp` and `lzhamdecomp` directories into a single flat directory and then compile/link these files directly into the user's application.
+Alternately, the two lib structure present in the LZHAM distribution can be discarded. It may be more convenient to just copy all .cpp/.h files in the `include`, `lzhamcomp` and `lzhamdecomp` directories into a single flat directory and then compile/link these files directly into the user's application.
 
 ## Public API ##
 
@@ -15,6 +15,8 @@ A set of strictly optional helper classes that simplify loading and using the DL
 Currently, the only working example of the public API is in the command line test app `lzhamtest/lzhamtest.cpp`.
 
 All private LZHAM code is placed in the `lzham` namespace. All public API's are in the global namespace and begin with the `"lzham_"` prefix.
+
+The simplest way to use LZHAM is to call `lzham_compress_memory()` and `lzham_decompress_memory()`, but these API's require all data to be present in memory. For streaming, use the other API's: `lzham_compress_init()`, `lzham_compress()`, `lzham_compress_deinit()`, `lzham_decompress_init()`, `lzham_decompress()`, etc.
 
 ## C++ Features ##
 
@@ -154,8 +156,6 @@ The compressor can optionally create up to LZHAM\_MAX\_HELPER\_THREADS "helper" 
 
 `lzham_compress_flags` define the various flags that may be logically OR'd together:
 
-`LZHAM_COMP_FLAG_FORCE_POLAR_CODING`: Forces Polar codes vs. Huffman, for a slight increase in decompression speed.
-
 `LZHAM_COMP_FLAG_EXTREME_PARSING`: Improves ratio by allowing the compressor's parse graph to grow "higher" (up to 4 parent nodes per output node), but is much slower.
 
 `LZHAM_COMP_FLAG_DETERMINISTIC_PARSING`: Guarantees that the compressed output will always be the same given the same input data, the same compression parameters, and the same build. Otherwise, the compressed output stream may vary a small amount due to kernel threading scheduling differences between runs.
@@ -188,10 +188,6 @@ If enabled, the compressor is free to use any optimizations which could lower th
 
 `m_max_helper_threads`: Maximum # of additional "helper" threads to create, must range between [0,`LZHAM_MAX_HELPER_THREADS`]. See [Important Macros](API_Docs#Important_Macros.md).
 
-`m_cpucache_total_lines`: Set to 0 (optimize compressed stream to avoid L1/L2 cache misses - not currently supported)
-
-`m_cpucache_line_size`: Set to 0
-
 `m_compress_flags`: Optional compression flags (see lzham\_compress\_flags enum)
 
 `m_num_seed_bytes`: Optional, for delta compression. Set to the number of seed bytes pointed to by m\_pSeed\_bytes. This value must be less than or equal to the size of the dictionary size.
@@ -199,6 +195,19 @@ If enabled, the compressor is free to use any optimizations which could lower th
 `m_pSeed_bytes`: Optional, for delta compression. Pointer to seed bytes buffer. Buffer must be at least m\_num\_seed\_bytes long.
 
 ### Compression Functions ###
+
+#### lzham\_compress\_memory ####
+```
+  lzham_compress_status_t lzham_compress_memory(
+      const lzham_compress_params *pParams,
+      lzham_uint8* pDst_buf,
+      size_t *pDst_len,
+      const lzham_uint8* pSrc_buf,
+      size_t src_len,
+      lzham_uint32 *pAdler32);
+```
+
+Compresses source data from pSrc\_buf of size src\_len to pDst\_buf in a single call. On entry, `*`pDst\_len must be the size of the destination buffer. On exit, `*`pDst\_len will contain the number of bytes written to the destination buffer. `*`pAdler32 will be set to the alder32 of the source data. Same return codes as `lzham_compress`, except this function can also return LZHAM\_COMP\_STATUS\_OUTPUT\_BUF\_TOO\_SMALL.
 
 #### lzham\_compress\_init ####
 ```
@@ -245,19 +254,6 @@ This method may be called as many times as needed (it behaves like a coroutine),
 `LZHAM_COMP_STATUS_SUCCESS`: Compression has completed successfully.
 
 `LZHAM_COMP_STATUS_FAILED`, `LZHAM_COMP_STATUS_FAILED_INITIALIZING`, `LZHAM_COMP_STATUS_INVALID_PARAMETER`: Something went wrong.
-
-#### lzham\_compress\_memory ####
-```
-  lzham_compress_status_t lzham_compress_memory(
-      const lzham_compress_params *pParams,
-      lzham_uint8* pDst_buf,
-      size_t *pDst_len,
-      const lzham_uint8* pSrc_buf,
-      size_t src_len,
-      lzham_uint32 *pAdler32);
-```
-
-Compresses source data from pSrc\_buf of size src\_len to pDst\_buf in a single call. On entry, `*`pDst\_len must be the size of the destination buffer. On exit, `*`pDst\_len will contain the number of bytes written to the destination buffer. `*`pAdler32 will be set to the alder32 of the source data. Same return codes as `lzham_compress`, except this function can also return LZHAM\_COMP\_STATUS\_OUTPUT\_BUF\_TOO\_SMALL.
 
 ## Decompression ##
 ### Decompression Enums ###
@@ -319,6 +315,19 @@ Compresses source data from pSrc\_buf of size src\_len to pDst\_buf in a single 
 
 ### Decompression Functions ###
 
+#### lzham\_decompress\_memory ####
+```
+   lzham_decompress_status_t lzham_decompress_memory(
+      const lzham_decompress_params *pParams,
+      lzham_uint8* pDst_buf,
+      size_t *pDst_len,
+      const lzham_uint8* pSrc_buf,
+      size_t src_len,
+      lzham_uint32 *pAdler32);
+```
+
+Decompresses source data from pSrc\_buf of size src\_len to pDst\_buf in a single call. On entry, `*`pDst\_len must be set to the size of the destination buffer. On exit, `*`pDst\_len will be set to the actual number of bytes written to the destination buffer. `*`pAdler32 will be set to the alder32 of the decompressed data. Same return codes as `lzham_decompress`, except this function can also return `LZHAM_DECOMP_STATUS_FAILED_DEST_BUF_TOO_SMALL`.
+
 #### lzham\_decompress\_init ####
 ```
    lzham_decompress_state_ptr lzham_decompress_init(const lzham_decompress_params *pParams);
@@ -368,15 +377,3 @@ In unbuffered mode, the output buffer **must** be large enough to hold the entir
 
 In buffered mode, if the caller indicates the output buffer's size is 0 bytes, the caller is indicating that no more output bytes are expected from the decompressor. In this case, if the decompressor actually has more bytes available you'll receive the `LZHAM_DECOMP_STATUS_FAILED_HAVE_MORE_OUTPUT` error (which is recoverable in the buffered case - just call `lzham_decompress()` again with a non-zero size output buffer).
 
-#### lzham\_decompress\_memory ####
-```
-   lzham_decompress_status_t lzham_decompress_memory(
-      const lzham_decompress_params *pParams,
-      lzham_uint8* pDst_buf,
-      size_t *pDst_len,
-      const lzham_uint8* pSrc_buf,
-      size_t src_len,
-      lzham_uint32 *pAdler32);
-```
-
-Decompresses source data from pSrc\_buf of size src\_len to pDst\_buf in a single call. On entry, `*`pDst\_len must be set to the size of the destination buffer. On exit, `*`pDst\_len will be set to the actual number of bytes written to the destination buffer. `*`pAdler32 will be set to the alder32 of the decompressed data. Same return codes as `lzham_decompress`, except this function can also return `LZHAM_DECOMP_STATUS_FAILED_DEST_BUF_TOO_SMALL`.
