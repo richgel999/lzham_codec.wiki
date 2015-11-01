@@ -1,5 +1,7 @@
 # LZHAM Codec API Reference #
 
+Note: This doc was written for the alpha version of LZHAM; there may be some enums and struct members documented here that I removed from v1.0.
+
 Applications can use LZHAM by either statically linking against two LIB's named lzhamdecomp.lib and lzhamcomp.lib, or by loading a DLL named lzham\_x86.dll or lzham\_x64.dll.
 
 The DLL version supports both compression/decompression. Apps that use the LIB's and don't require compression functionality only need to link with lzhamdecomp.lib. Apps that also need compression functionality must link against both libs (even if decompression functionality is not needed) because the compressor depends on functionality present in the decompression lib. (The actual library file names are lib/x86/lzhamcomp\_x86.lib, lib/x64/lzhamcomp\_x64.lib, etc. See the `lib` directory.)
