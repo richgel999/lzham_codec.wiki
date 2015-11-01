@@ -22,7 +22,7 @@ The simplest way to use LZHAM is to call `lzham_compress_memory()` and `lzham_de
 
 ## C++ Features ##
 
-The codec is currently written in C++, but it only uses a subset of the full language: no exceptions, no multiple inheritance, no calls to new/delete, and very few virtuals. All memory allocation can be overriden by the user. A few templates are used, but (hopefully) in easily understood ways. (As time permits, LZHAM will be ported to C.)
+The codec is written in C++, but it only uses a subset of the full language: no exceptions, no multiple inheritance, no calls to new/delete, and very few virtuals. All memory allocation can be overriden by the user. A few templates are used, but (hopefully) in easily understood ways.
 
 ## Thread Safety ##
 
@@ -52,7 +52,7 @@ The codec can be compiled under plain vanilla ANSI C/C++ by defining the `LZHAM_
    lzham_uint32 lzham_get_version(void);
 ```
 
-Returns the codec's version. The high byte contains the major version (currently 0x10), and the low byte contains the minor version (0x07 in the alpha7 release).
+Returns the codec's version. The high byte contains the major version, and the low byte contains the minor version.
 
 ## Custom Memory Allocation Callbacks ##
 
@@ -148,7 +148,6 @@ The compressor can optionally create up to LZHAM\_MAX\_HELPER\_THREADS "helper" 
 ```
    enum lzham_compress_flags
    {
-      LZHAM_COMP_FLAG_FORCE_POLAR_CODING = 1,      
       LZHAM_COMP_FLAG_EXTREME_PARSING = 2,         
       LZHAM_COMP_FLAG_DETERMINISTIC_PARSING = 4,   
       LZHAM_COMP_FLAG_TRADEOFF_DECOMPRESSION_RATE_FOR_COMP_RATIO = 16,
@@ -174,8 +173,6 @@ If enabled, the compressor is free to use any optimizations which could lower th
       lzham_uint32 m_dict_size_log2;         
       lzham_compress_level m_level;          
       lzham_uint32 m_max_helper_threads;     
-      lzham_uint32 m_cpucache_total_lines;   
-      lzham_uint32 m_cpucache_line_size;     
       lzham_uint32 m_compress_flags;         
       lzham_uint32 m_num_seed_bytes;         
       const void *m_pSeed_bytes;
