@@ -1,6 +1,6 @@
 # LZHAM Codec API Reference #
 
-Note: This doc was written for the alpha version of LZHAM. It needs some love, but it's a start.
+Note: This doc was written for the alpha version of LZHAM. I've removed the most blatant alpha version related bits, but it still needs some love.
 
 Applications can use LZHAM by either statically linking against two LIB's named lzhamdecomp.lib and lzhamcomp.lib, or by loading a DLL named lzham\_x86.dll or lzham\_x64.dll.
 
